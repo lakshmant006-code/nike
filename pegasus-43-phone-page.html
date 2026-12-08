@@ -157,7 +157,7 @@ button { font: inherit; color: inherit; }
     <section class="info">
       <h1>Nike Pegasus 43</h1>
       <p class="sub">Black/White-Volt · Men's road running</p>
-      <p class="price">$140</p>
+      <p class="price" data-testid="price">$140</p>
       <p class="launch">Launches Wed, Dec 10</p>
     </section>
 
@@ -167,7 +167,7 @@ button { font: inherit; color: inherit; }
         <h2 id="sizes-title">Select size</h2>
         <a class="guide" href="#size-guide" data-sheet="Size guide">Size guide</a>
       </div>
-      <div class="grid" id="grid" role="group" aria-labelledby="sizes-title"></div>
+      <div class="grid" id="grid" data-testid="size-grid" role="group" aria-labelledby="sizes-title"></div>
       <div class="status" id="status" aria-live="polite">Men's size on top, women's below.</div>
     </section>
 
@@ -237,6 +237,7 @@ const buttons = SIZES.map(([m, w, q, s], i) => {
   const b = document.createElement("button");
   b.type = "button";
   b.className = "sz" + (s === "sold_out" ? " out" : s === "low_stock" ? " low" : "");
+  b.dataset.testid = s === "sold_out" ? "size-button-sold-out" : "size-button";
   b.setAttribute("aria-pressed", "false");
   // Sold out stays focusable and tappable: aria-disabled, never disabled.
   if (s === "sold_out") b.setAttribute("aria-disabled", "true");
@@ -272,7 +273,7 @@ cta.addEventListener("click", () => {
 
 // Photo box: swipe sideways, dots sit inside the photo, each dot a 44×44 target.
 // Slide 1 is a drawn stand-in for the main photo until real shots arrive.
-const MAIN_PHOTO = `<svg viewBox="0 0 300 140" role="img" aria-label="Drawing of a black running shoe with a white sole and volt-yellow accents">
+const MAIN_PHOTO = `<svg data-testid="main-photo" viewBox="0 0 300 140" role="img" aria-label="Drawing of a black running shoe with a white sole and volt-yellow accents">
   <path d="M32 102 L30 52 C30 36 42 26 58 28 C72 30 80 42 94 46 L132 54 C170 62 222 72 258 84 C276 90 286 98 286 106 L32 106 Z" fill="#111418"/>
   <path d="M30 52 C30 36 42 26 58 28" fill="none" stroke="#D4F03C" stroke-width="6" stroke-linecap="round"/>
   <path d="M112 52 L104 74 M134 56 L126 78 M156 60 L148 82 M178 64 L170 86" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>

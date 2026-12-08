@@ -1,0 +1,46 @@
+{
+  "label": "slow4g",
+  "url": "http://localhost:3000/",
+  "settings": {
+    "viewport": "375x812",
+    "deviceScaleFactor": 3,
+    "mobile": true,
+    "network": "Slow 4G (562.5 ms, 1474.56 Kbps down, 675 Kbps up)",
+    "cpuSlowdown": 4,
+    "cache": "off"
+  },
+  "loadMs": 2242,
+  "gridTopFirstPaint": 614,
+  "gridTopLoaded": 614,
+  "gridShiftPx": 0,
+  "traceLayoutShiftEvents": 0,
+  "testids": {
+    "size-grid": 1,
+    "size-button": 22,
+    "size-button-sold-out": 4,
+    "main-photo": 1,
+    "price": 1
+  },
+  "gridTops": [
+    {
+      "time": 1544,
+      "top": 614
+    }
+  ],
+  "shifts": [],
+  "cls": 0,
+  "lcp": {
+    "time": 1640,
+    "size": 39848,
+    "element": "img[data-testid=main-photo]"
+  },
+  "buttonMinPx": 56,
+  "buttonCount": 26,
+  "fonts": [
+    "Inter",
+    "Inter",
+    "Inter",
+    "Inter Fallback"
+  ],
+  "traceFile": "not kept (23 MB raw); see slow4g-run1-trace.json.gz"
+}

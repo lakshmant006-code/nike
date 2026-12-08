@@ -1,0 +1,14 @@
+{
+  "label": "slow4g",
+  "performanceScore": 99,
+  "fcp": "1.2 s",
+  "lcp": "2.1 s",
+  "tbt": "70 ms",
+  "cls": "0",
+  "speedIndex": "1.2 s",
+  "lcpElement": {
+    "selector": "section.gallery > div.slides > button.slide > img",
+    "snippet": "<img data-testid=\"main-photo\" alt=\"Drawing of a black running shoe with a white sole and volt-yellow accents\" decoding=\"async\" data-nimg=\"fill\" style=\"position: absolute; height: 100%; width: 100%; inset: 0px;\" src=\"/pegasus-43-main.svg\">"
+  },
+  "runWarnings": []
+}

@@ -1,0 +1,112 @@
+/*
+  Pegasus 43 phone page. Built for a 375px-wide phone first (375 x 812); wider screens get the
+  same single column, centred, up to 430px.
+
+  Every block above the size grid has a fixed height, so nothing that arrives late
+  (photo, font, price) can push the grid down. Grid top = 48 + 390 + 112 + 16 + 48 = 614px.
+    Top  Top bar          48
+    1    Photo box       390   (281, 4:3, on phones under 700px tall)
+    2    Name and price  112
+    3    Size buttons    560
+    4    Tech details    232
+    5    Reviews         560
+    6    Bottom spacer    88   page total 1,990 + 72px pinned buy bar
+*/
+:root {
+  --bg: #ffffff;
+  --tint: #f3f4f6;
+  --ink: #111418;
+  --muted: #5a6470;
+  --line: #d9dee4;
+  --warn: #a3500a;
+  --soldout: #8a939d;
+  --focus: #1f55c9;
+  --font: var(--font-brand), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --photo-h: 390px;
+  color-scheme: light;
+}
+@media (max-height: 700px) {
+  :root { --photo-h: 281px; }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--tint); color: var(--ink); font: 16px/1.4 var(--font); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.page { max-width: 430px; margin: 0 auto; background: var(--bg); min-height: 100vh; }
+
+/* Top: 48 */
+.topbar { position: sticky; top: 0; z-index: 5; height: calc(48px + env(safe-area-inset-top)); display: flex; align-items: center; justify-content: space-between; padding: env(safe-area-inset-top) 2px 0; background: var(--bg); border-bottom: 1px solid var(--line); contain: layout size; }
+.topbar .right { display: flex; }
+.icon { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; border-radius: 22px; cursor: pointer; }
+.icon svg { width: 22px; height: 22px; }
+
+/* 1: photo box, fixed 390. The box holds its height before any photo file arrives. */
+.gallery { position: relative; height: var(--photo-h); background: var(--tint); contain: layout size; }
+.slides { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.slides::-webkit-scrollbar { display: none; }
+.slide { position: relative; flex: 0 0 100%; min-width: 0; height: 100%; scroll-snap-align: start; display: grid; place-items: center; color: var(--muted); font-size: 15px; border: 0; padding: 0; background: none; cursor: zoom-in; }
+.slide span { padding: 8px 14px; border: 1px dashed var(--line); border-radius: 6px; background: var(--bg); }
+.slide.main span { position: absolute; bottom: 56px; }
+.dots { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; }
+.dot { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; }
+.dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--soldout); }
+.dot[aria-current="true"]::before { background: var(--ink); }
+
+/* 2: name and price, 112. 8 + 28 + 20 + 24 + 20 + 12 spare = 112. Fixed line heights. */
+.info { height: 112px; padding: 8px 16px; display: grid; align-content: center; overflow: hidden; contain: layout size; }
+.info h1 { margin: 0; font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; }
+.info .sub { margin: 0; font-size: 16px; line-height: 20px; color: var(--muted); }
+.info .price { margin: 0; height: 24px; font-size: 18px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.info .launch { margin: 0; font-size: 15px; line-height: 20px; color: var(--muted); }
+.info h1, .info .sub, .info .launch { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 3: size buttons, 560 = 16 + 48 + 440 + 40 + 16 */
+.sizes { height: 560px; padding: 16px; }
+.sizes-head { height: 48px; display: flex; align-items: center; justify-content: space-between; contain: layout size; }
+.sizes-head h2 { margin: 0; font-size: 18px; line-height: 24px; }
+.guide { min-width: 44px; height: 44px; display: grid; place-items: center; padding: 0 4px; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.grid { height: 440px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 56px; gap: 8px; align-content: start; }
+.sz { position: relative; height: 56px; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font: 600 15px/20px var(--font); display: grid; align-content: center; justify-items: center; cursor: pointer; }
+.sz small { font: 400 15px/20px var(--font); color: var(--muted); }
+.sz[aria-pressed="true"] { border: 2px solid var(--ink); }
+.sz.low::after { content: ""; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+.sz.out, .sz.out small { color: var(--soldout); }
+.sz.out { background: linear-gradient(to top right, transparent calc(50% - 1px), var(--line) 50%, transparent calc(50% + 1px)), var(--bg); }
+.status { height: 40px; display: flex; align-items: center; color: var(--muted); }
+.status.warn { color: var(--warn); font-weight: 600; }
+
+/* 4: tech details, 232 */
+.details { height: 232px; padding: 0 16px 16px; border-top: 1px solid var(--line); }
+.sec-head { height: 48px; display: flex; align-items: center; margin: 0; font-size: 18px; }
+.row { width: 100%; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0; background: none; border: 0; border-top: 1px solid var(--line); font-size: 16px; text-align: left; cursor: pointer; }
+.row svg { width: 18px; height: 18px; color: var(--muted); }
+
+/* 5: reviews, 560: empty state before launch, same height */
+.reviews { height: 560px; padding: 0 16px 16px; border-top: 1px solid var(--line); display: grid; grid-template-rows: 48px 120px 328px 48px; }
+.fit { display: grid; align-content: center; gap: 8px; }
+.fit p { margin: 0; color: var(--muted); }
+.meter { display: grid; grid-template-columns: repeat(3, 1fr); font-size: 14px; color: var(--muted); }
+.meter span:nth-child(2) { text-align: center; }
+.meter span:nth-child(3) { text-align: right; }
+.bar { height: 6px; border-radius: 3px; background: var(--tint); }
+.empty { display: grid; place-items: center; align-content: center; gap: 6px; border: 1px dashed var(--line); border-radius: 8px; padding: 16px; text-align: center; }
+.empty b { font-size: 18px; }
+.empty span { color: var(--muted); }
+.outline-btn { height: 48px; border: 1px solid var(--ink); border-radius: 24px; background: var(--bg); font-weight: 600; cursor: pointer; }
+
+/* 6: bottom spacer, 88 */
+.spacer { height: 88px; }
+
+/* Pinned buy bar, 72: 1 border + 9 + 52 + 10 */
+.buybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; max-width: 430px; margin: 0 auto; padding: 9px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+.cta { width: 100%; height: 52px; border: 0; border-radius: 26px; background: var(--ink); color: var(--bg); font-size: 17px; font-weight: 600; cursor: pointer; }
+
+/* Bottom sheet */
+.sheet { width: 100%; max-width: 430px; margin: auto auto 0; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); border: 0; border-radius: 16px 16px 0 0; }
+.sheet::backdrop { background: rgb(0 0 0 / 0.4); }
+.sheet-head { height: 56px; display: flex; align-items: center; justify-content: space-between; }
+.sheet-head h3 { margin: 0; font-size: 18px; }
+.sheet p { margin: 0 0 8px; color: var(--muted); }
