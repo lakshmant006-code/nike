@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pegasus 43 · Black/White-Volt</title>
+<meta name="claude:search" content="A phone-sized product page for a running shoe, the Pegasus 43 in Black/White-Volt at $140. Shoppers swipe through photos, read the name and price, and tap one of 26 size buttons; sold-out sizes stay in the grid greyed out, and a black buy bar pinned to the bottom changes its words with the chosen size. Also known as a mobile product detail page or PDP with a size picker.">
+<!-- Data: same records as "Pegasus 43 size and stock list.json". -->
+
+<!--
+  Pegasus 43 product page, built from pegasus-43-phone-page-plan.html.
+
+  Built for a 375px-wide phone (375 × 812: iPhone X, XS, 11 Pro, 12 and 13 mini).
+  The column is fluid up to 430px, so 390px phones get the same layout a little wider.
+
+  Page order and fixed heights (page total 1,990px, plus a 72px pinned buy bar):
+    Top  Top bar          48
+    1    Photo box       390   fixed height, so nothing jumps while photos load
+                                (281px, 4:3, on short phones under 700px tall like the iPhone SE)
+    2    Name and price  112
+    3    Size buttons    560   16 padding + 48 heading + 440 grid (7 rows of 56, 8px gaps) + 40 status + 16 padding
+    4    Tech details    232
+    5    Reviews         560
+    6    Bottom spacer    88
+
+  Size buttons: data from nike_pegasus_size_stock_b2ebb9fac7f74d6a8bb3432d7642176f.json.
+  Sold-out sizes stay in the grid at full size, greyed out and struck through. They are never hidden
+  or shrunk, so the grid never reflows. They stay tappable (aria-disabled, not disabled) and switch
+  the buy bar to "Notify me when it's back".
+-->
+<style>
+:root {
+  --bg: #FFFFFF;
+  --tint: #F3F4F6;
+  --ink: #111418;
+  --muted: #5A6470;
+  --line: #D9DEE4;
+  --warn: #A3500A;
+  --soldout: #8A939D;
+  --focus: #1F55C9;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --photo-h: 390px;
+  color-scheme: light;
+}
+/* Short phones (iPhone SE, 667 tall): 4:3 photo so the price stays above the buy bar. */
+@media (max-height: 700px) { :root { --photo-h: 281px; } }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--tint); color: var(--ink); font: 16px/1.4 var(--font); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.page { max-width: 430px; margin: 0 auto; background: var(--bg); min-height: 100vh; }
+
+/* Top: top bar, 48 */
+.topbar { position: sticky; top: 0; z-index: 5; height: calc(48px + env(safe-area-inset-top)); display: flex; align-items: center; justify-content: space-between; padding: env(safe-area-inset-top) 2px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.topbar .right { display: flex; }
+.icon { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; border-radius: 22px; cursor: pointer; }
+.icon svg { width: 22px; height: 22px; }
+
+/* 1: photo box, fixed 390 */
+.gallery { position: relative; height: var(--photo-h); background: var(--tint); }
+.slides { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.slides::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; height: 100%; scroll-snap-align: start; display: grid; place-items: center; color: var(--muted); font-size: 15px; border: 0; background: none; cursor: zoom-in; }
+.slide span { padding: 8px 14px; border: 1px dashed var(--line); border-radius: 6px; background: var(--bg); }
+.slide.main { align-content: center; gap: 12px; }
+.slide.main svg { width: 78%; height: auto; }
+.dots { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; }
+.dot { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; }
+.dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--soldout); }
+.dot[aria-current="true"]::before { background: var(--ink); }
+
+/* 2: name and price, 112 */
+/* 8 + 28 + 20 + 24 + 20 + 12 spare + 0 = 112 */
+.info { height: 112px; padding: 8px 16px; display: grid; align-content: center; overflow: hidden; }
+.info h1 { margin: 0; font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; }
+.info .sub { margin: 0; font-size: 16px; line-height: 20px; color: var(--muted); }
+.info .price { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; }
+.info .launch { margin: 0; font-size: 15px; line-height: 20px; color: var(--muted); }
+
+/* 3: size buttons, 560 */
+.sizes { height: 560px; padding: 16px; }
+.sizes-head { height: 48px; display: flex; align-items: center; justify-content: space-between; }
+.sizes-head h2 { margin: 0; font-size: 18px; }
+.guide { min-width: 44px; height: 44px; display: grid; place-items: center; padding: 0 4px; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.grid { height: 440px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 56px; gap: 8px; align-content: start; }
+.sz { position: relative; height: 56px; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font: 600 15px/20px var(--font); display: grid; align-content: center; justify-items: center; cursor: pointer; }
+.sz small { font: 400 15px/20px var(--font); color: var(--muted); }
+.sz[aria-pressed="true"] { border: 2px solid var(--ink); }
+.sz.low::after { content: ""; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+/* Sold out: same size and place, greyed and struck through. */
+.sz.out, .sz.out small { color: var(--soldout); }
+.sz.out { background: linear-gradient(to top right, transparent calc(50% - 1px), var(--line) 50%, transparent calc(50% + 1px)), var(--bg); }
+.status { height: 40px; display: flex; align-items: center; color: var(--muted); }
+.status.warn { color: var(--warn); font-weight: 600; }
+
+/* 4: tech details, 232 */
+.details { height: 232px; padding: 0 16px 16px; border-top: 1px solid var(--line); }
+.sec-head { height: 48px; display: flex; align-items: center; margin: 0; font-size: 18px; }
+.row { width: 100%; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0; background: none; border: 0; border-top: 1px solid var(--line); font-size: 16px; text-align: left; cursor: pointer; }
+.row svg { width: 18px; height: 18px; color: var(--muted); }
+
+/* 5: reviews, 560. No reviews before launch, so this is the same-height empty state. */
+.reviews { height: 560px; padding: 0 16px 16px; border-top: 1px solid var(--line); display: grid; grid-template-rows: 48px 120px 328px 48px; }
+.fit { display: grid; align-content: center; gap: 8px; }
+.fit p { margin: 0; color: var(--muted); }
+.meter { display: grid; grid-template-columns: repeat(3, 1fr); font-size: 14px; color: var(--muted); }
+.meter span:nth-child(2) { text-align: center; } .meter span:nth-child(3) { text-align: right; }
+.bar { height: 6px; border-radius: 3px; background: var(--tint); }
+.empty { display: grid; place-items: center; align-content: center; gap: 6px; border: 1px dashed var(--line); border-radius: 8px; padding: 16px; text-align: center; }
+.empty b { font-size: 18px; }
+.empty span { color: var(--muted); }
+.outline-btn { height: 48px; border: 1px solid var(--ink); border-radius: 24px; background: var(--bg); font-weight: 600; cursor: pointer; }
+
+/* 6: bottom spacer, 88 */
+.spacer { height: 88px; }
+
+/* Pinned buy bar, 72 */
+.buybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; max-width: 430px; margin: 0 auto; padding: 9px 16px calc(10px + env(safe-area-inset-bottom)); /* 1 border + 9 + 52 + 10 = 72 */ background: var(--bg); border-top: 1px solid var(--line); }
+.cta { width: 100%; height: 52px; border: 0; border-radius: 26px; background: var(--ink); color: var(--bg); font-size: 17px; font-weight: 600; cursor: pointer; }
+
+/* Bottom sheet for tech details and size guide */
+.sheet { width: 100%; max-width: 430px; margin: auto auto 0; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); border: 0; border-radius: 16px 16px 0 0; }
+.sheet::backdrop { background: rgb(0 0 0 / 0.4); }
+.sheet-head { height: 56px; display: flex; align-items: center; justify-content: space-between; }
+.sheet-head h3 { margin: 0; font-size: 18px; }
+.sheet p { margin: 0 0 8px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="topbar">
+    <button class="icon" type="button" aria-label="Back" onclick="history.back()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="right">
+      <button class="icon" type="button" aria-label="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      </button>
+      <button class="icon" type="button" aria-label="Bag, 0 items">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Photo box: fixed 390px tall (281px on short phones). Photos still needed: 5 to 7 square shots. -->
+    <section class="gallery" aria-label="Photos">
+      <div class="slides" id="slides"></div>
+      <div class="dots" id="dots"></div>
+    </section>
+
+    <!-- 2. Name and price: 112px -->
+    <section class="info">
+      <h1>Nike Pegasus 43</h1>
+      <p class="sub">Black/White-Volt · Men's road running</p>
+      <p class="price">$140</p>
+      <p class="launch">Launches Wed, Dec 10</p>
+    </section>
+
+    <!-- 3. Size buttons: 560px -->
+    <section class="sizes" id="sizes" aria-labelledby="sizes-title">
+      <div class="sizes-head">
+        <h2 id="sizes-title">Select size</h2>
+        <a class="guide" href="#size-guide" data-sheet="Size guide">Size guide</a>
+      </div>
+      <div class="grid" id="grid" role="group" aria-labelledby="sizes-title"></div>
+      <div class="status" id="status" aria-live="polite">Men's size on top, women's below.</div>
+    </section>
+
+    <!-- 4. Tech details: 232px. Each row opens a bottom sheet, so the page never grows. -->
+    <section class="details" aria-labelledby="details-title">
+      <h2 class="sec-head" id="details-title">Details</h2>
+      <button class="row" type="button" data-sheet="Cushioning and feel">Cushioning and feel<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="row" type="button" data-sheet="Fit and upper">Fit and upper<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="row" type="button" data-sheet="Specs">Specs<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
+    </section>
+
+    <!-- 5. Reviews: 560px. Empty state until launch. -->
+    <section class="reviews" aria-labelledby="reviews-title">
+      <h2 class="sec-head" id="reviews-title">Reviews (0)</h2>
+      <div class="fit">
+        <p>How it fits</p>
+        <div class="bar" role="img" aria-label="No fit ratings yet"></div>
+        <div class="meter"><span>Runs small</span><span>True to size</span><span>Runs large</span></div>
+      </div>
+      <div class="empty">
+        <b>Be the first to review</b>
+        <span>Reviews open after launch on Dec 10.</span>
+      </div>
+      <button class="outline-btn" type="button" data-sheet="Write a review">Write a review</button>
+    </section>
+
+    <div class="spacer" aria-hidden="true"></div>
+  </main>
+
+  <div class="buybar">
+    <button class="cta" id="cta" type="button">Select a size</button>
+  </div>
+
+  <dialog class="sheet" id="sheet">
+    <div class="sheet-head">
+      <h3 id="sheet-title"></h3>
+      <button class="icon" type="button" aria-label="Close" onclick="document.getElementById('sheet').close()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p id="sheet-body"></p>
+  </dialog>
+</div>
+
+<script>
+// From nike_pegasus_size_stock_b2ebb9fac7f74d6a8bb3432d7642176f.json, in display_order.
+// [men's US, women's US, stock_quantity, stock_status]. Must refresh at page load in production.
+const SIZES = [
+  ["3.5","5",0,"sold_out"],   ["4","5.5",4,"low_stock"],   ["4.5","6",18,"in_stock"],   ["5","6.5",26,"in_stock"],
+  ["5.5","7",34,"in_stock"],  ["6","7.5",47,"in_stock"],   ["6.5","8",63,"in_stock"],   ["7","8.5",88,"in_stock"],
+  ["7.5","9",112,"in_stock"], ["8","9.5",164,"in_stock"],  ["8.5","10",198,"in_stock"], ["9","10.5",3,"low_stock"],
+  ["9.5","11",2,"low_stock"], ["10","11.5",0,"sold_out"],  ["10.5","12",212,"in_stock"],["11","12.5",5,"low_stock"],
+  ["11.5","13",176,"in_stock"],["12","13.5",138,"in_stock"],["12.5","14",84,"in_stock"],["13","14.5",71,"in_stock"],
+  ["13.5","15",36,"in_stock"],["14","15.5",29,"in_stock"], ["14.5","16",14,"in_stock"], ["15","16.5",1,"low_stock"],
+  ["15.5","17",0,"sold_out"], ["16","17.5",0,"sold_out"]
+];
+const PRICE = "$140";
+const LAUNCH = new Date("2026-12-10T00:00:00");
+const PHOTO_COUNT = 5;
+
+const grid = document.getElementById("grid");
+const status = document.getElementById("status");
+const cta = document.getElementById("cta");
+let picked = null;
+
+const buttons = SIZES.map(([m, w, q, s], i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "sz" + (s === "sold_out" ? " out" : s === "low_stock" ? " low" : "");
+  b.setAttribute("aria-pressed", "false");
+  // Sold out stays focusable and tappable: aria-disabled, never disabled.
+  if (s === "sold_out") b.setAttribute("aria-disabled", "true");
+  b.setAttribute("aria-label", `Men's ${m}, women's ${w}` + (s === "sold_out" ? ", sold out" : s === "low_stock" ? `, only ${q} left` : ""));
+  b.innerHTML = `M ${m}<small>W ${w}</small>`;
+  b.addEventListener("click", () => {
+    buttons.forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+    picked = { m, w, q, s };
+    status.classList.toggle("warn", s === "low_stock");
+    status.textContent = s === "sold_out" ? `M ${m} / W ${w} is sold out.`
+      : s === "low_stock" ? `Only ${q} left in M ${m} / W ${w}.`
+      : `M ${m} / W ${w} is in stock.`;
+    updateCta();
+  });
+  grid.appendChild(b);
+  return b;
+});
+
+function updateCta() {
+  if (!picked) cta.textContent = "Select a size";
+  else if (picked.s === "sold_out") cta.textContent = "Notify me when it's back";
+  else if (new Date() < LAUNCH) cta.textContent = "Notify me at launch";
+  else cta.textContent = `Add to Bag · ${PRICE}`;
+}
+
+cta.addEventListener("click", () => {
+  if (!picked) {
+    document.getElementById("sizes").scrollIntoView({ behavior: "smooth", block: "start" });
+    (buttons.find(b => !b.classList.contains("out")) || buttons[0]).focus({ preventScroll: true });
+  }
+});
+
+// Photo box: swipe sideways, dots sit inside the photo, each dot a 44×44 target.
+// Slide 1 is a drawn stand-in for the main photo until real shots arrive.
+const MAIN_PHOTO = `<svg viewBox="0 0 300 140" role="img" aria-label="Drawing of a black running shoe with a white sole and volt-yellow accents">
+  <path d="M32 102 L30 52 C30 36 42 26 58 28 C72 30 80 42 94 46 L132 54 C170 62 222 72 258 84 C276 90 286 98 286 106 L32 106 Z" fill="#111418"/>
+  <path d="M30 52 C30 36 42 26 58 28" fill="none" stroke="#D4F03C" stroke-width="6" stroke-linecap="round"/>
+  <path d="M112 52 L104 74 M134 56 L126 78 M156 60 L148 82 M178 64 L170 86" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M24 104 L288 106 C290 118 282 126 268 126 L40 126 C28 126 22 118 24 104 Z" fill="#FFFFFF" stroke="#C9CED6" stroke-width="2"/>
+  <path d="M30 116 L284 116" stroke="#D4F03C" stroke-width="4" stroke-linecap="round"/>
+</svg>`;
+const slides = document.getElementById("slides");
+slides.tabIndex = 0;
+slides.setAttribute("aria-label", "Photos, use left and right arrow keys");
+slides.addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  e.preventDefault();
+  const n = Math.round(slides.scrollLeft / slides.clientWidth) + (e.key === "ArrowRight" ? 1 : -1);
+  slides.scrollTo({ left: Math.max(0, Math.min(PHOTO_COUNT - 1, n)) * slides.clientWidth, behavior: "smooth" });
+});
+const dots = document.getElementById("dots");
+for (let i = 0; i < PHOTO_COUNT; i++) {
+  const s = document.createElement("button");
+  s.type = "button"; s.className = "slide";
+  s.setAttribute("aria-label", `Photo ${i + 1} of ${PHOTO_COUNT}, open full screen`);
+  if (i === 0) { s.classList.add("main"); s.innerHTML = MAIN_PHOTO + `<span>Main photo to come</span>`; }
+  else s.innerHTML = `<span>Photo ${i + 1} of ${PHOTO_COUNT}</span>`;
+  slides.appendChild(s);
+  const d = document.createElement("button");
+  d.type = "button"; d.className = "dot";
+  d.setAttribute("aria-label", `Show photo ${i + 1}`);
+  d.setAttribute("aria-current", i === 0 ? "true" : "false");
+  d.addEventListener("click", () => slides.scrollTo({ left: i * slides.clientWidth, behavior: "smooth" }));
+  dots.appendChild(d);
+}
+slides.addEventListener("scroll", () => {
+  const n = Math.round(slides.scrollLeft / slides.clientWidth);
+  [...dots.children].forEach((d, i) => d.setAttribute("aria-current", i === n ? "true" : "false"));
+}, { passive: true });
+
+// Bottom sheets. Copy for tech details is still needed from the product team.
+const sheet = document.getElementById("sheet");
+document.querySelectorAll("[data-sheet]").forEach(el => el.addEventListener("click", e => {
+  e.preventDefault();
+  document.getElementById("sheet-title").textContent = el.dataset.sheet;
+  document.getElementById("sheet-body").textContent = "Content to come.";
+  sheet.showModal();
+}));
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+Build a phone product page for the Nike Pegasus 43 running shoe in Black/White-Volt, $140, sized for a 375px-wide phone.
+The page is for a phone-sized screen first: lay it out for 375px wide, and on wider screens keep that same single column, centred.
+Build from these files in this folder: pegasus-43-phone-page-plan.html (the page plan: section order, fixed heights, size button rules and owner decisions) and nike_pegasus_size_stock_b2ebb9fac7f74d6a8bb3432d7642176f.json (the stock list: all 26 sizes with stock count and status). Build it as a Next.js page (see the last line).
+Size buttons: four across, each 56px tall and about 80px wide on a 375px screen (never under 44 × 44px), with 8px gaps; the whole button is tappable, sold-out sizes keep the same size and stay tappable, labels are 15px, and the chosen size gets a 2px border.
+
+Page plan (from pegasus-43-phone-page-plan.html):
+
+Section order and fixed heights. Every block keeps its height while images and reviews load, so nothing jumps. Page total 1,990px.
+Top bar: 48px. Back, search and bag icons, each a 44 × 44px tap area.
+1. Photo box: 390px tall, fixed. Square photos that swipe sideways one at a time, dots inside the photo, each dot a 44 × 44px tap area. Tapping a photo opens a full-screen viewer, the only place zoom happens. On phones under 700px tall (iPhone SE) the photo is 4:3, 281px tall.
+2. Name and price: 112px. "Nike Pegasus 43", "Black/White-Volt · Men's road running", $140, "Launches Wed, Dec 10".
+3. Size buttons: 560px. 16px padding, a 48px heading row with "Select size" and a "Size guide" link, the 440px grid (26 buttons in 7 rows), a 40px status line, 16px padding.
+4. Tech details: 232px. A 48px heading and three 56px rows (Cushioning and feel, Fit and upper, Specs). Each row opens a bottom sheet, so the page never grows.
+5. Reviews: 560px. Heading, a fit meter (runs small / true to size / runs large), two review cards at 160px each cut off after 3 lines, and a "See all reviews" button. Before launch there are no reviews, so show a "Be the first to review" empty state at the same 560px height.
+6. Bottom spacer: 88px, so the buy bar never hides the last review.
+Buy bar: 72px, pinned to the bottom of the screen at all times, with a 52px button.
+
+First screen (decision 1, confirmed by the owner): photo, name, price and launch date. The size buttons start just below.
+
+Size button rules:
+- Every button shows men's size on top and women's below, both at 15px.
+- Sold-out sizes stay in the grid at full size, greyed out and struck through, never hidden or shrunk, so the grid never shifts. They stay tappable and use aria-disabled, not disabled.
+- Low stock (5 or fewer left) is a small dot in the button's corner. After a tap the status line says "Only 2 left in M 9.5 / W 11".
+- Screen readers hear, for example, "Men's 10, women's 11.5, sold out".
+
+Buy bar words follow the chosen size:
+- Nothing picked: "Select a size". Tapping it scrolls to the size buttons.
+- In stock, before Dec 10: "Notify me at launch".
+- In stock, from Dec 10: "Add to Bag · $140".
+- Sold out: "Notify me when it's back".
+
+No pinching:
+- Body text at least 16px; size labels 15px semibold.
+- Nothing scrolls sideways except the photo box.
+- Pinch zoom stays on, but no part of the page needs it.
+- Every tap target is at least 44 × 44px.
+
+Stock list (26 sizes, in display order; from nike_pegasus_size_stock_b2ebb9fac7f74d6a8bb3432d7642176f.json):
+M 3.5 / W 5: sold out (0 left)
+M 4 / W 5.5: low stock (4 left)
+M 4.5 / W 6: in stock (18 left)
+M 5 / W 6.5: in stock (26 left)
+M 5.5 / W 7: in stock (34 left)
+M 6 / W 7.5: in stock (47 left)
+M 6.5 / W 8: in stock (63 left)
+M 7 / W 8.5: in stock (88 left)
+M 7.5 / W 9: in stock (112 left)
+M 8 / W 9.5: in stock (164 left)
+M 8.5 / W 10: in stock (198 left)
+M 9 / W 10.5: low stock (3 left)
+M 9.5 / W 11: low stock (2 left)
+M 10 / W 11.5: sold out (0 left)
+M 10.5 / W 12: in stock (212 left)
+M 11 / W 12.5: low stock (5 left)
+M 11.5 / W 13: in stock (176 left)
+M 12 / W 13.5: in stock (138 left)
+M 12.5 / W 14: in stock (84 left)
+M 13 / W 14.5: in stock (71 left)
+M 13.5 / W 15: in stock (36 left)
+M 14 / W 15.5: in stock (29 left)
+M 14.5 / W 16: in stock (14 left)
+M 15 / W 16.5: low stock (1 left)
+M 15.5 / W 17: sold out (0 left)
+M 16 / W 17.5: sold out (0 left)
+
+Deliver: the complete Next.js page code (App Router, TypeScript) as files I can save and run: package.json, app/layout.tsx, app/page.tsx, the page's CSS, and the stock list as data/stock.json, each given in full with its file path, plus the two commands to run it (npm install, then npm run dev); end with a short note on opening it at phone size: open http://localhost:3000 in Chrome, press F12, turn on the device toolbar (Ctrl+Shift+M) and set it to 375 x 812, or open http://<your computer's IP>:3000 on a phone on the same Wi-Fi.
